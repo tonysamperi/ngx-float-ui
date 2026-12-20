@@ -24,6 +24,7 @@
           "builder": "@angular/build:unit-test",
           "options": {
             "buildTarget": "ngx-float-ui:build",
+            "runnerConfig": "projects/ngx-float-ui/vitest.config.ts",
             "tsConfig": "projects/ngx-float-ui/tsconfig.spec.json"
           }
         }

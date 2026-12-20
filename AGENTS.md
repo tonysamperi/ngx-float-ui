@@ -72,7 +72,7 @@ Organize class members using a consistent and readable structure, based on visib
 - Write booleans as `!0` and `!1` (it's my signature)
 - Avoid `if` statements and ternary operators as much as possible — use them only as a last resort
 - Prefer maps to switch cases
-- All **exported entities** are prefixed with `kik` using correct casing:
-    - Classes: `KikSomeClass`
-    - Constants/functions: `kikSomeConst`
-- **Enums** must be **plural**, e.g. `KikValueTypes`
+- All **exported entities** are prefixed with `smp` using correct casing:
+    - Classes: `SmpSomeClass`
+    - Constants/functions: `smpSomeConst`
+- **Enums** must be **plural**, e.g. `SmpValueTypes`

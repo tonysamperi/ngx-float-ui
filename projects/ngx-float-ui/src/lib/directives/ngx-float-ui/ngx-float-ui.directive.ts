@@ -13,7 +13,7 @@ import {
     ViewContainerRef,
     inject
 } from "@angular/core";
-import {fromEvent, Subject, takeUntil, timer} from "rxjs";
+import {filter, fromEvent, Subject, takeUntil, timer} from "rxjs";
 //
 import {NgxFloatUiContentComponent} from "../../components/ngx-float-ui-content/ngx-float-ui-content.component";
 import {NGX_FLOAT_UI_DEFAULTS} from "../../models/ngx-float-ui-defaults.model";
@@ -157,10 +157,15 @@ export class NgxFloatUiDirective implements OnInit, OnDestroy {
         return this.ariaRole || "tooltip";
     }
 
+    private get _isNativeInteractive(): boolean {
+        const host: HTMLElement = this._elementRef.nativeElement;
+        return host.matches("a[href], button, input, select, textarea, summary, audio[controls], video[controls]") ||
+            host.isContentEditable;
+    }
+
     @HostBinding("attr.tabindex")
     private get _tabIndex(): string | null {
-        const tagName = this._elementRef.nativeElement?.tagName?.toLowerCase();
-        return ["a", "button", "input", "select", "textarea"].indexOf(tagName) > -1 ? null : "0";
+        return this._isNativeInteractive ? null : "0";
     }
 
     @Input() appendTo!: string | undefined;
@@ -224,11 +229,14 @@ export class NgxFloatUiDirective implements OnInit, OnDestroy {
         switch (this.showTrigger) {
             case NgxFloatUiTriggers.click:
                 this._addListener("click", this.toggle.bind(this));
+                void (!this._isNativeInteractive && this._addKeyboardListener());
                 break;
             case NgxFloatUiTriggers.mousedown:
                 this._addListener("mousedown", this.toggle.bind(this));
                 break;
             case NgxFloatUiTriggers.hover:
+                this._addListener("focus", () => this.onFocus());
+                this._addListener("blur", () => this.onBlur());
                 this._addListener("mouseenter", this.scheduledShow.bind(this, this.showDelay));
                 ["touchend", "touchcancel", "mouseleave"].forEach((eventName) => {
                     this._addListener(eventName, this.scheduledHide.bind(this, null, this.hideTimeout));
@@ -310,22 +318,14 @@ export class NgxFloatUiDirective implements OnInit, OnDestroy {
         }
     }
 
-    @HostListener("blur")
     onBlur() {
-        if (this.showTrigger === NgxFloatUiTriggers.hover) {
-            this.scheduledHide(null, this.hideTimeout);
-        }
+        this.scheduledHide(null, this.hideTimeout);
     }
 
-    @HostListener("focus")
     onFocus() {
-        if (this.showTrigger === NgxFloatUiTriggers.hover) {
-            this.scheduledShow(this.showDelay);
-        }
+        this.scheduledShow(this.showDelay);
     }
 
-    @HostListener("keydown.enter")
-    @HostListener("keydown.space")
     onKeyboardActivate() {
         this.toggle();
     }
@@ -506,6 +506,21 @@ export class NgxFloatUiDirective implements OnInit, OnDestroy {
         this.ariaDescribe = this.ariaDescribe ?? baseOptions.ariaDescribe;
         this.showTrigger = this.showTrigger || baseOptions.trigger;
         this.styles = this.styles === void 0 ? {...baseOptions.styles} : this.styles;
+    }
+
+    private _addKeyboardListener(): void {
+        fromEvent<KeyboardEvent>(this._elementRef.nativeElement, "keydown")
+            .pipe(
+                filter(({key}) => key === "Enter" || key === " "),
+                filter(event => event.target === event.currentTarget && !event.defaultPrevented && !event.repeat),
+                filter(event => !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.isComposing),
+                filter(() => !this.disabled),
+                takeUntil(this._destroy$)
+            )
+            .subscribe(event => {
+                event.preventDefault();
+                this.onKeyboardActivate();
+            });
     }
 
 }
