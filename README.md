@@ -2,7 +2,9 @@
 
 [![npm][badge-npm-version]][url-npm] [![npm][badge-npm-downloads]][url-npm] [![MIT licensed][badge-licence]][url-licence] [![Build state][badge-ci-state]][url-ci-state] [![Size][badge-bundle]][url-bundle]
 
-ngx-float-ui is an angular wrapper for the [FloatingUI](https://floating-ui.com/) library (v ^1.5.3).
+ngx-float-ui is an angular wrapper for the [FloatingUI](https://floating-ui.com/) library.
+
+[![Support me on Buy Me a Coffee](https://img.buymeacoffee.com/button-api/?text=Support%20me&emoji=&slug=tonysamperidev&button_colour=FFDD00&font_colour=000000&font_family=Lato&outline_colour=000000&coffee_colour=ffffff)](https://buymeacoffee.com/tonysamperidev)
 
 ## VERY IMPORTANT READ THIS
 
