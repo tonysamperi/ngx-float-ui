@@ -16,17 +16,20 @@ jobs:
 
     strategy:
       matrix:
-        node-version: [24.18.0]
+        node-version: [26.15.1]
         # See supported Node.js release schedule at https://nodejs.org/en/about/releases/
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v7
     - name: Use Node.js ${{ matrix.node-version }}
-      uses: actions/setup-node@v3
+      uses: actions/setup-node@v7
       with:
         node-version: ${{ matrix.node-version }}
-        cache: 'npm'
-    - run: corepack enable
-    - run: yarn install
+        package-manager-cache: false
+    - name: Setup Corepack
+      run: |
+        npm install --global corepack
+        corepack enable
+    - run: yarn install --immutable
     - name: Install Chromium and Linux dependencies
       run: yarn exec playwright install --with-deps chromium
     - run: npm run test:ci

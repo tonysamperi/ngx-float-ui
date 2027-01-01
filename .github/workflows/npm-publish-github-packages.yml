@@ -17,7 +17,7 @@ jobs:
     environment: npm
     steps:
       - name: Load NPM token from Infisical
-        uses: Infisical/secrets-action@v1.0.12
+        uses: Infisical/secrets-action@d2e351f16c6ca20d17c85e6c992e04bdeb64e87d # v1.0.18
         with:
           method: oidc
           identity-id: ${{ vars.INFISICAL_IDENTITY_ID }}
@@ -25,13 +25,17 @@ jobs:
           env-slug: ${{ vars.INFISICAL_ENV_SLUG }}
           domain: ${{ vars.INFISICAL_DOMAIN || 'https://app.infisical.com' }}
           secret-name: NPM_TOKEN
-      - uses: actions/checkout@v3
-      - uses: actions/setup-node@v3
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: 24.18.0
+          node-version: 26.15.1
           registry-url: https://registry.npmjs.org/
-      - run: corepack enable
-      - run: yarn install
+          package-manager-cache: false
+      - name: Setup Corepack
+        run: |
+          npm install --global corepack
+          corepack enable
+      - run: yarn install --immutable
       - run: npm run build
       - run: |
           pkgversion=$(node -p -e "require('./package.json').version")
